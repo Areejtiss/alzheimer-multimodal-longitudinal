@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 import yaml
 
@@ -17,8 +18,18 @@ def cmd_show_config(cfg: dict, args: argparse.Namespace) -> None:
     yaml.safe_dump(cfg, sys.stdout, sort_keys=False)
 
 
+def cmd_generate_synthetic(cfg: dict, args: argparse.Namespace) -> None:
+    from alzprog.data.synthetic import write_synthetic
+
+    syn = cfg["data"]["synthetic"]
+    path = write_synthetic(Path(cfg["data"]["processed_dir"]).parent / "raw" / "synthetic_adnimerge.csv",
+                           syn["n_subjects"], syn["seed"])
+    log.info("Wrote %s", path)
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
+    "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
 }
 
 
