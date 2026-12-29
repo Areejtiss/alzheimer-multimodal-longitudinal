@@ -13,3 +13,10 @@ def raw_synthetic():
 @pytest.fixture(scope="session")
 def table(raw_synthetic):
     return LongTable(clean_adnimerge(raw_synthetic), ADNI_FEATURES, source="synthetic")
+
+
+@pytest.fixture(scope="session")
+def cohort(table):
+    from alzprog.data.cohort import build_cohort
+
+    return build_cohort(table, ["MCI"], history_window=12, horizon=36, tolerance=3)
