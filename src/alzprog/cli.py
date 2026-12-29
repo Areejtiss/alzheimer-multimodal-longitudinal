@@ -1,0 +1,44 @@
+"""Command-line interface: ``alzprog <command> [--config f.yaml] [--set key=value ...]``."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+import yaml
+
+from alzprog.config import load_config
+from alzprog.utils import get_logger
+
+log = get_logger("alzprog.cli")
+
+
+def cmd_show_config(cfg: dict, args: argparse.Namespace) -> None:
+    yaml.safe_dump(cfg, sys.stdout, sort_keys=False)
+
+
+COMMANDS = {
+    "show-config": (cmd_show_config, "Print the resolved configuration"),
+}
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="alzprog", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, (_, help_text) in COMMANDS.items():
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("--config", default=None, help="YAML config (default: configs/default.yaml)")
+        p.add_argument("--set", dest="overrides", action="append", default=[], metavar="KEY=VALUE")
+        if name == "experiment":
+            p.add_argument("which", choices=["rq1", "rq2", "rq3", "all"])
+    return parser
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config, args.overrides)
+    COMMANDS[args.command][0](cfg, args)
+
+
+if __name__ == "__main__":
+    main()

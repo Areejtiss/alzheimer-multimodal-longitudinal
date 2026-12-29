@@ -1,0 +1,40 @@
+# Default configuration. Override any key from the CLI: --set train.epochs=50
+seed: 42
+output_dir: outputs
+
+data:
+  source: synthetic            # synthetic | adni | oasis2
+  raw_path: data/raw/ADNIMERGE.csv
+  processed_dir: data/processed
+  engine: pandas               # pandas | spark  (ETL backend)
+  synthetic:
+    n_subjects: 2400
+    seed: 0
+
+cohort:
+  population: [MCI]            # diagnosis required at the anchor visit t0
+  history_window: 12           # months: visits in [0, history_window] form the history
+  horizon: 36                  # months after t0 for the conversion label
+  visit_tolerance: 3           # months of slack when matching scheduled visits
+
+model:
+  d_model: 32
+  fusion: attention            # attention | mean
+  temporal: gru                # gru | transformer | mean | last
+  n_heads: 4
+  dropout: 0.2
+  modality_dropout: 0.2        # probability to drop each available modality block in training
+
+train:
+  epochs: 150
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 20
+  val_fraction: 0.15
+
+eval:
+  n_folds: 5
+  seeds: [0, 1, 2]
+  n_bootstrap: 1000
+  n_jobs: 5                    # parallel worker processes for the CV folds
