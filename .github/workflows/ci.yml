@@ -23,3 +23,23 @@ jobs:
         run: ruff check src tests
       - name: Tests
         run: pytest -m "not spark and not slow"
+
+  spark-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install (CPU torch + Spark)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,spark]"
+      - name: Spark ETL equals pandas ETL
+        run: pytest -m spark -rs
