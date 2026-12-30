@@ -1,4 +1,8 @@
-"""Training loop with class-weighted BCE, AdamW and early stopping on validation AUC."""
+"""Training loop with class-weighted BCE, AdamW and early stopping.
+
+``train.monitor`` selects the early-stopping criterion on the validation split:
+``auc`` (default) or ``loss`` (validation BCE, smoother on small validation sets).
+"""
 
 from __future__ import annotations
 
@@ -41,7 +45,10 @@ def train_model(
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     val_t = to_torch(val)
 
-    best = {"auc": -np.inf, "epoch": 0, "state": copy.deepcopy(model.state_dict())}
+    monitor = train_cfg.get("monitor", "auc")
+    if monitor not in {"auc", "loss"}:
+        raise ValueError(f"train.monitor must be 'auc' or 'loss', got {monitor!r}")
+    best = {"score": -np.inf, "auc": float("nan"), "epoch": 0, "state": copy.deepcopy(model.state_dict())}
     history, bad = [], 0
     for epoch in range(1, train_cfg["epochs"] + 1):
         model.train()
@@ -55,11 +62,14 @@ def train_model(
             total += loss.item() * len(batch["y"])
         model.eval()
         with torch.no_grad():
-            p_val = torch.sigmoid(model(val_t)).numpy()
+            logits = model(val_t)
+            val_loss = loss_fn(logits, val_t["y"]).item()
+        p_val = torch.sigmoid(logits).numpy()
         val_auc = roc_auc_score(val["y"], p_val) if len(np.unique(val["y"])) == 2 else 0.5
-        history.append({"epoch": epoch, "train_loss": total / len(train["y"]), "val_auc": val_auc})
-        if val_auc > best["auc"] + 1e-4:
-            best = {"auc": val_auc, "epoch": epoch, "state": copy.deepcopy(model.state_dict())}
+        history.append({"epoch": epoch, "train_loss": total / len(train["y"]), "val_loss": val_loss, "val_auc": val_auc})
+        score = val_auc if monitor == "auc" else -val_loss
+        if score > best["score"] + 1e-4:
+            best = {"score": score, "auc": val_auc, "epoch": epoch, "state": copy.deepcopy(model.state_dict())}
             bad = 0
         else:
             bad += 1

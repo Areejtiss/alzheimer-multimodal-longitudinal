@@ -56,3 +56,10 @@ def test_parallel_folds_match_serial(cohort, fast_cfg):
     serial = run_deep_cv(cohort, with_overrides(fast_cfg, train__epochs=2), spec)
     parallel = run_deep_cv(cohort, with_overrides(fast_cfg, train__epochs=2, eval__n_jobs=2), spec)
     np.testing.assert_allclose(serial["p"].to_numpy(), parallel["p"].to_numpy(), atol=1e-5)
+
+
+def test_early_stopping_monitor_loss(cohort, fast_cfg):
+    from alzprog.config import with_overrides
+
+    preds = run_deep_cv(cohort, with_overrides(fast_cfg, train__monitor="loss"), DeepSpec("mmln-loss"))
+    assert preds["p"].between(0, 1).all()
