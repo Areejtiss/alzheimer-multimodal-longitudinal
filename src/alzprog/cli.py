@@ -58,12 +58,19 @@ def cmd_baselines(cfg: dict, args: argparse.Namespace) -> None:
     print(summarize(preds).to_string(index=False))
 
 
+def cmd_experiment(cfg: dict, args: argparse.Namespace) -> None:
+    from alzprog.experiments.research_questions import run_experiments
+
+    run_experiments(args.which, _cohort(cfg), cfg)
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
     "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
     "etl": (cmd_etl, "Clean the source, build the cohort and labels, write parquet files"),
     "train": (cmd_train, "Cross-validate the default multimodal longitudinal network"),
     "baselines": (cmd_baselines, "Cross-validate logistic regression and gradient boosting"),
+    "experiment": (cmd_experiment, "Run the RQ1 / RQ2 / RQ3 protocols"),
 }
 
 
