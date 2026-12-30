@@ -27,9 +27,16 @@ def cmd_generate_synthetic(cfg: dict, args: argparse.Namespace) -> None:
     log.info("Wrote %s", path)
 
 
+def cmd_etl(cfg: dict, args: argparse.Namespace) -> None:
+    from alzprog.pipeline.etl import run_etl
+
+    run_etl(cfg)
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
     "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
+    "etl": (cmd_etl, "Clean the source, build the cohort and labels, write parquet files"),
 }
 
 

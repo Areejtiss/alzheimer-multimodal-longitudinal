@@ -1,6 +1,8 @@
 import pytest
 
+from alzprog.config import load_config, with_overrides
 from alzprog.data.adni import clean_adnimerge
+from alzprog.data.cohort import build_cohort
 from alzprog.data.schema import ADNI_FEATURES, LongTable
 from alzprog.data.synthetic import generate_synthetic_adnimerge
 
@@ -17,6 +19,13 @@ def table(raw_synthetic):
 
 @pytest.fixture(scope="session")
 def cohort(table):
-    from alzprog.data.cohort import build_cohort
-
     return build_cohort(table, ["MCI"], history_window=12, horizon=36, tolerance=3)
+
+
+@pytest.fixture()
+def fast_cfg():
+    cfg = load_config()
+    return with_overrides(
+        cfg, train__epochs=4, train__patience=2, eval__n_folds=2, eval__seeds=[0], eval__n_jobs=1,
+        data__synthetic__n_subjects=400,
+    )
