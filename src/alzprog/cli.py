@@ -33,10 +33,24 @@ def cmd_etl(cfg: dict, args: argparse.Namespace) -> None:
     run_etl(cfg)
 
 
+def _cohort(cfg: dict):
+    from alzprog.pipeline.etl import run_etl
+
+    return run_etl(cfg, write=False)
+
+
+def cmd_train(cfg: dict, args: argparse.Namespace) -> None:
+    from alzprog.training.cv import DeepSpec, run_deep_cv, summarize
+
+    preds = run_deep_cv(_cohort(cfg), cfg, DeepSpec("mmln"))
+    print(summarize(preds).to_string(index=False))
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
     "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
     "etl": (cmd_etl, "Clean the source, build the cohort and labels, write parquet files"),
+    "train": (cmd_train, "Cross-validate the default multimodal longitudinal network"),
 }
 
 
