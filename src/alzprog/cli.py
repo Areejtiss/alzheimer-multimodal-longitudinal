@@ -46,11 +46,24 @@ def cmd_train(cfg: dict, args: argparse.Namespace) -> None:
     print(summarize(preds).to_string(index=False))
 
 
+def cmd_baselines(cfg: dict, args: argparse.Namespace) -> None:
+    import pandas as pd
+
+    from alzprog.baselines import run_baseline_cv
+    from alzprog.training.cv import summarize
+
+    cohort = _cohort(cfg)
+    preds = pd.concat([run_baseline_cv(cohort, cfg, kind, longitudinal=lon)
+                       for kind in ("logreg", "hgb") for lon in (False, True)])
+    print(summarize(preds).to_string(index=False))
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
     "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
     "etl": (cmd_etl, "Clean the source, build the cohort and labels, write parquet files"),
     "train": (cmd_train, "Cross-validate the default multimodal longitudinal network"),
+    "baselines": (cmd_baselines, "Cross-validate logistic regression and gradient boosting"),
 }
 
 

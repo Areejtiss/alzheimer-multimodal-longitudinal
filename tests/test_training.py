@@ -1,5 +1,7 @@
 import numpy as np
 
+from alzprog.baselines import run_baseline_cv, tabular_features
+from alzprog.data.dataset import FeatureLayout
 from alzprog.training.cv import DeepSpec, make_splits, run_deep_cv, seed_averaged, summarize
 from alzprog.training.metrics import bootstrap_auc_diff, compute_metrics, youden_threshold
 
@@ -37,6 +39,14 @@ def test_deep_cv_runs_end_to_end(cohort, fast_cfg):
     assert {"auc_mean", "auc_std", "bacc_mean"} <= set(s.columns)
     assert len(seed_averaged(preds, "mmln")) == len(cohort.labels)
 
+
+def test_baselines(cohort, fast_cfg):
+    layout = FeatureLayout.from_cohort(cohort)
+    X = tabular_features(cohort, layout, longitudinal=True)
+    assert len(X) == len(cohort.labels) and "slope_MMSE" in X.columns
+    for kind in ("logreg", "hgb"):
+        preds = run_baseline_cv(cohort, fast_cfg, kind, longitudinal=True)
+        assert summarize(preds)["auc_mean"].iloc[0] > 0.6
 
 
 def test_parallel_folds_match_serial(cohort, fast_cfg):
