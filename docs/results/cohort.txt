@@ -1,0 +1,8 @@
+subjects in source                      2400
+excluded: no_history_dx                    0
+excluded: not_in_population             1264
+excluded: already_demented                 0
+excluded: censored                       461
+subjects in cohort                       675
+pMCI (label=1)                           288  (42.7%)
+sMCI (label=0)                           387
