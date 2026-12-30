@@ -8,11 +8,6 @@ biomarqueurs LCR**, sur **plusieurs visites** (mois 0, 6 et 12). Il prédit la p
 manquantes, qu'il s'agisse d'une modalité ou d'une visite, sont gérées par des masques et non
 par imputation.
 
-- Cahier des charges : [`docs/cahier_des_charges.md`](docs/cahier_des_charges.md)
-- Architecture et choix techniques : [`docs/architecture.md`](docs/architecture.md)
-- Résultats : [`docs/resultats.md`](docs/resultats.md)
-- Présentation (2 à 3 minutes) et questions probables : [`docs/presentation.md`](docs/presentation.md)
-
 ## Questions de recherche
 
 | | Question | Protocole |
@@ -46,6 +41,19 @@ visite t :  IRM ─MLP─┐
 séquence :  [h_1, …, h_T] + encodage(Δt)  ─► GRU (séquences de longueur variable)  ─► MLP ─► P(pMCI)
 ```
 
+## Interface de démonstration
+
+```bash
+pip install -e ".[demo]"
+alzprog demo                       # ouvre http://localhost:8501
+```
+
+L'interface montre les patients de test d'un pli, jamais vus à l'entraînement. On peut
+retirer un examen et voir la prédiction changer. Le modèle est entraîné au premier
+lancement (environ 30 secondes), puis gardé dans `outputs/demo/`.
+
+![Interface](docs/figures/demo.png)
+
 ## Structure du dépôt
 
 ```
@@ -67,9 +75,10 @@ src/alzprog/
   training/   trainer.py      boucle d'entraînement, early stopping
               cv.py           validation croisée 5 plis × graines, par sujet
               metrics.py      AUC, balanced accuracy, …, bootstrap apparié
+  demo/                       interface Streamlit (logique dans core.py, affichage dans app.py)
   baselines.py                régression logistique et HistGradientBoosting
   experiments/                protocoles RQ1, RQ2, RQ3 et génération des rapports
-tests/                        51 tests pytest (fuite, masques, modèle, ETL Spark = pandas)
+tests/                        60 tests pytest (fuite, masques, modèle, ETL Spark = pandas)
 ```
 
 ## Installation
@@ -91,6 +100,7 @@ alzprog etl --set data.engine=spark                   # même ETL avec Apache Sp
 alzprog train                                         # validation croisée du modèle par défaut
 alzprog baselines                                     # régression logistique et HGB
 alzprog experiment all                                # RQ1, RQ2, RQ3 -> outputs/<source>/
+alzprog demo                                          # interface interactive (extra [demo])
 alzprog experiment rq1 --set eval.seeds=[0]           # version rapide
 ```
 

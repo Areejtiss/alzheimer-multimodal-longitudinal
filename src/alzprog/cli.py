@@ -64,6 +64,23 @@ def cmd_experiment(cfg: dict, args: argparse.Namespace) -> None:
     run_experiments(args.which, _cohort(cfg), cfg)
 
 
+def cmd_demo(cfg: dict, args: argparse.Namespace) -> None:
+    import importlib.util
+    import subprocess
+
+    if importlib.util.find_spec("streamlit") is None:
+        sys.exit('The demo needs Streamlit: pip install -e ".[demo]"')
+    app = Path(__file__).parent / "demo" / "app.py"
+    forwarded = (["--config", args.config] if args.config else []) + [x for o in args.overrides for x in ("--set", o)]
+    try:
+        code = subprocess.call([sys.executable, "-m", "streamlit", "run", str(app), "--server.address", "localhost",
+                                "--theme.base", "light", "--theme.primaryColor", "#257de0",
+                                "--theme.paddingTop", "1rem", "--client.toolbarMode", "minimal", "--browser.gatherUsageStats", "false", "--", *forwarded])
+    except KeyboardInterrupt:  # Ctrl+C is the normal way to stop the server
+        code = 0
+    sys.exit(code)
+
+
 COMMANDS = {
     "show-config": (cmd_show_config, "Print the resolved configuration"),
     "generate-synthetic": (cmd_generate_synthetic, "Write a synthetic ADNIMERGE-like CSV to data/raw"),
@@ -71,6 +88,7 @@ COMMANDS = {
     "train": (cmd_train, "Cross-validate the default multimodal longitudinal network"),
     "baselines": (cmd_baselines, "Cross-validate logistic regression and gradient boosting"),
     "experiment": (cmd_experiment, "Run the RQ1 / RQ2 / RQ3 protocols"),
+    "demo": (cmd_demo, "Open the interactive demo in the browser"),
 }
 
 

@@ -22,6 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 spark = ["pyspark>=3.5"]
 imaging = ["nibabel>=5.2"]
+demo = ["streamlit>=1.50"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
